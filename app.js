@@ -8,12 +8,32 @@ const app = Vue.createApp({
   data() {
     return {
       lessons: [],        // lessons received from the server
+      sortBy: "topic",    // topic, location, price or space
+      sortOrder: "asc",   // asc or desc
     };
   },
 
   // created() runs as soon as the app starts
   created() {
     this.getLessons();
+  },
+
+  computed: {
+    // Returns a sorted COPY of the lessons, based on sortBy and sortOrder
+    sortedLessons() {
+      const list = [...this.lessons];
+      const direction = this.sortOrder === "asc" ? 1 : -1;
+
+      list.sort((a, b) => {
+        const valueA = a[this.sortBy];
+        const valueB = b[this.sortBy];
+        if (typeof valueA === "string") {
+          return valueA.localeCompare(valueB) * direction; // text: A-Z
+        }
+        return (valueA - valueB) * direction;              // numbers: low-high
+      });
+      return list;
+    },
   },
 
   methods: {

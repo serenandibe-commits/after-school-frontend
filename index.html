@@ -21,10 +21,32 @@
 
     <!-- ===== LESSONS PAGE ===== -->
     <main>
+      <section class="controls">
+
+        <!-- Sort attribute -->
+        <div class="control">
+          <label>Sort by</label>
+          <div class="radio-row">
+            <label><input type="radio" value="topic" v-model="sortBy" /> Subject</label>
+            <label><input type="radio" value="location" v-model="sortBy" /> Location</label>
+            <label><input type="radio" value="price" v-model="sortBy" /> Price</label>
+            <label><input type="radio" value="space" v-model="sortBy" /> Spaces</label>
+          </div>
+        </div>
+
+        <!-- Sort order -->
+        <div class="control">
+          <label>Order</label>
+          <div class="radio-row">
+            <label><input type="radio" value="asc" v-model="sortOrder" /> Ascending</label>
+            <label><input type="radio" value="desc" v-model="sortOrder" /> Descending</label>
+          </div>
+        </div>
+      </section>
 
       <!-- Lesson list made with v-for -->
       <section class="lessons">
-        <div class="lesson" v-for="lesson in lessons" :key="lesson._id">
+        <div class="lesson" v-for="lesson in sortedLessons" :key="lesson._id">
           <img :src="imageUrl(lesson.image)" :alt="lesson.topic" />
           <div class="lesson-body">
             <h2><i class="fa-solid" :class="lesson.icon"></i> {{ lesson.topic }}</h2>
