@@ -12,6 +12,9 @@ const app = Vue.createApp({
       showCart: false,    // false = lessons page, true = cart page
       sortBy: "topic",    // topic, location, price or space
       sortOrder: "asc",   // asc or desc
+      name: "",
+      phone: "",
+      orderMessage: "",
     };
   },
 
@@ -21,6 +24,14 @@ const app = Vue.createApp({
   },
 
   computed: {
+    // Name must be letters only (spaces allowed between names, e.g. "Serena Ndibe")
+    nameValid() {
+      return /^[A-Za-z]+( [A-Za-z]+)*$/.test(this.name.trim());
+    },
+    // Phone must be numbers only
+    phoneValid() {
+      return /^[0-9]+$/.test(this.phone.trim());
+    },
     cartTotal() {
       return this.cart.reduce((total, item) => total + item.price, 0);
     },
@@ -72,6 +83,7 @@ const app = Vue.createApp({
     addToCart(lesson) {
       if (this.spacesLeft(lesson) > 0) {
         this.cart.push({ ...lesson }); // add one space (a copy of the lesson)
+        this.orderMessage = "";
       }
     },
 
@@ -83,6 +95,14 @@ const app = Vue.createApp({
 
     togglePage() {
       this.showCart = !this.showCart;
+    },
+
+    // ---------- CHECKOUT ----------
+    checkout() {
+      this.orderMessage = "Thank you " + this.name + ", your order has been submitted!";
+      this.cart = [];
+      this.name = "";
+      this.phone = "";
     },
   },
 });

@@ -89,6 +89,28 @@
         </li>
       </ul>
       <p v-if="cart.length > 0"><strong>Total: £{{ cartTotal }}</strong></p>
+
+      <!-- Checkout is on the cart page only -->
+      <section class="checkout" v-if="cart.length > 0">
+        <h3>Checkout</h3>
+        <div class="control">
+          <label for="name">Name (letters only)</label>
+          <input id="name" type="text" v-model="name" />
+          <small v-if="name && !nameValid" class="error">Name must contain letters only</small>
+        </div>
+        <div class="control">
+          <label for="phone">Phone (numbers only)</label>
+          <input id="phone" type="text" v-model="phone" />
+          <small v-if="phone && !phoneValid" class="error">Phone must contain numbers only</small>
+        </div>
+
+        <!-- Always visible, only clickable when name and phone are valid -->
+        <button class="checkout-btn" :disabled="!(nameValid && phoneValid)" @click="checkout">
+          <i class="fa-solid fa-check"></i> Checkout
+        </button>
+      </section>
+
+      <p v-if="orderMessage" class="success">{{ orderMessage }}</p>
     </main>
   </div>
 
