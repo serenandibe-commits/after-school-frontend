@@ -97,12 +97,55 @@ const app = Vue.createApp({
       this.showCart = !this.showCart;
     },
 
-    // ---------- CHECKOUT ----------
+    // ---------- CHECKOUT (POST + PUT) ----------
     checkout() {
-      this.orderMessage = "Thank you " + this.name + ", your order has been submitted!";
-      this.cart = [];
-      this.name = "";
-      this.phone = "";
+      // group the cart by lesson: { lessonId: number of spaces }
+      const counts = {};
+      this.cart.forEach((item) => {
+        counts[item._id] = (counts[item._id] || 0) + 1;
+      });
+
+      const orderLessons = Object.keys(counts).map((id) => ({
+        lessonId: id,
+        spaces: counts[id],
+      }));
+
+      const order = {
+        name: this.name.trim(),
+        phone: this.phone.trim(),
+        lessons: orderLessons,
+      };
+
+      // 1. POST the new order
+      fetch(API_URL + "/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(order),
+      })
+        .then((response) => response.json())
+        .then(() => {
+          // 2. PUT the new number of spaces for every lesson in the order
+          const updates = orderLessons.map((ol) => {
+            const lesson = this.cart.find((item) => item._id === ol.lessonId);
+            const newSpace = lesson.space - ol.spaces;
+            return fetch(API_URL + "/lessons/" + ol.lessonId, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ space: newSpace }),
+            });
+          });
+          return Promise.all(updates); // wait for all the PUT requests
+        })
+        .then(() => {
+          this.orderMessage = "Thank you " + this.name + ", your order has been submitted!";
+          this.cart = [];
+          this.name = "";
+          this.phone = "";
+          this.getLessons(); // reload lessons so the new spaces show
+        })
+        .catch(() => {
+          this.orderMessage = "Something went wrong, please try again.";
+        });
     },
   },
 });
