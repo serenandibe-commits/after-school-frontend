@@ -18,6 +18,8 @@ const app = Vue.createApp({
       name: "",
       phone: "",
       orderMessage: "",
+      errorMessage: "",
+      loading: false,
     };
   },
 
@@ -76,10 +78,17 @@ const app = Vue.createApp({
     // ---------- FETCH (GET) ----------
     // GET all lessons from the /lessons route (uses fetch + promise)
     getLessons() {
+      this.loading = true;
       fetch(API_URL + "/lessons")
         .then((response) => response.json())
         .then((data) => {
           this.lessons = data;
+          this.loading = false;
+          this.errorMessage = "";
+        })
+        .catch(() => {
+          this.loading = false;
+          this.errorMessage = "Could not load lessons. The server may be waking up, please refresh in 30 seconds.";
         });
     },
 

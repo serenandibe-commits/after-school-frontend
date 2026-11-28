@@ -69,6 +69,10 @@
         </div>
       </section>
 
+      <p v-if="loading" class="info">Loading lessons...</p>
+      <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+      <p v-if="!loading && sortedLessons.length === 0" class="info">No lessons found.</p>
+
       <!-- Lesson list made with v-for -->
       <section class="lessons">
         <div class="lesson" v-for="lesson in sortedLessons" :key="lesson._id">
