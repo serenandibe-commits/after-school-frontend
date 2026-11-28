@@ -37,6 +37,17 @@
                  placeholder="Search subject, location, price or spaces" />
         </div>
 
+        <!-- Teachers (challenge task) -->
+        <div class="control">
+          <label for="teacher"><i class="fa-solid fa-chalkboard-user"></i> Teacher</label>
+          <select id="teacher" v-model="selectedTeacher" @change="filterByTeacher">
+            <option value="">All teachers</option>
+            <option v-for="t in teachers" :key="t._id" :value="t._id">
+              {{ t.firstName }} {{ t.lastName }}
+            </option>
+          </select>
+        </div>
+
         <!-- Sort attribute -->
         <div class="control">
           <label>Sort by</label>

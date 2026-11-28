@@ -8,11 +8,13 @@ const app = Vue.createApp({
   data() {
     return {
       lessons: [],        // lessons received from the server
+      teachers: [],       // teachers received from the server
       cart: [],           // one entry per space added to the cart
       showCart: false,    // false = lessons page, true = cart page
       sortBy: "topic",    // topic, location, price or space
       sortOrder: "asc",   // asc or desc
       searchText: "",
+      selectedTeacher: "",
       name: "",
       phone: "",
       orderMessage: "",
@@ -22,6 +24,7 @@ const app = Vue.createApp({
   // created() runs as soon as the app starts
   created() {
     this.getLessons();
+    this.getTeachers();
   },
 
   computed: {
@@ -80,10 +83,33 @@ const app = Vue.createApp({
         });
     },
 
+    getTeachers() {
+      fetch(API_URL + "/teachers")
+        .then((response) => response.json())
+        .then((data) => {
+          this.teachers = data;
+        });
+    },
+
     // CHALLENGE: search is done by the back-end, we just send the text
     searchLessons() {
+      this.selectedTeacher = ""; // searching clears the teacher filter
       const url = API_URL + "/search?q=" + encodeURIComponent(this.searchText);
       fetch(url)
+        .then((response) => response.json())
+        .then((data) => {
+          this.lessons = data;
+        });
+    },
+
+    // CHALLENGE: show only the lessons of the chosen teacher
+    filterByTeacher() {
+      this.searchText = ""; // choosing a teacher clears the search
+      if (this.selectedTeacher === "") {
+        this.getLessons();
+        return;
+      }
+      fetch(API_URL + "/teachers/" + this.selectedTeacher + "/lessons")
         .then((response) => response.json())
         .then((data) => {
           this.lessons = data;
