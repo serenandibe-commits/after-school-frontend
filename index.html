@@ -17,11 +17,18 @@
     <!-- ===== HEADER ===== -->
     <header>
       <h1><i class="fa-solid fa-school"></i> After School Lessons</h1>
-      <span class="cart-btn"><i class="fa-solid fa-cart-shopping"></i> Cart <span class="badge">{{ cart.length }}</span></span>
+
+      <!-- Cart button: enabled only when there is something in the cart.
+           On the cart page it stays enabled so you can always go back. -->
+      <button class="cart-btn" :disabled="cart.length === 0 && !showCart" @click="togglePage">
+        <i class="fa-solid" :class="showCart ? 'fa-arrow-left' : 'fa-cart-shopping'"></i>
+        {{ showCart ? 'Back to lessons' : 'Cart' }}
+        <span class="badge">{{ cart.length }}</span>
+      </button>
     </header>
 
     <!-- ===== LESSONS PAGE ===== -->
-    <main>
+    <main v-if="!showCart">
       <section class="controls">
 
         <!-- Sort attribute -->
@@ -62,6 +69,26 @@
           </div>
         </div>
       </section>
+    </main>
+
+    <!-- ===== CART PAGE ===== -->
+    <main v-else>
+      <h2>Shopping Cart</h2>
+
+      <p v-if="cart.length === 0 && !orderMessage" class="info">Your cart is empty.</p>
+
+      <ul class="cart-list">
+        <li v-for="(item, index) in cart" :key="index">
+          <span>
+            <i class="fa-solid" :class="item.icon"></i>
+            {{ item.topic }} - {{ item.location }} - £{{ item.price }}
+          </span>
+          <button class="remove-btn" @click="removeFromCart(index)">
+            <i class="fa-solid fa-trash"></i> Remove
+          </button>
+        </li>
+      </ul>
+      <p v-if="cart.length > 0"><strong>Total: £{{ cartTotal }}</strong></p>
     </main>
   </div>
 

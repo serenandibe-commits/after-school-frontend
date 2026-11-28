@@ -9,6 +9,7 @@ const app = Vue.createApp({
     return {
       lessons: [],        // lessons received from the server
       cart: [],           // one entry per space added to the cart
+      showCart: false,    // false = lessons page, true = cart page
       sortBy: "topic",    // topic, location, price or space
       sortOrder: "asc",   // asc or desc
     };
@@ -20,6 +21,9 @@ const app = Vue.createApp({
   },
 
   computed: {
+    cartTotal() {
+      return this.cart.reduce((total, item) => total + item.price, 0);
+    },
     // Returns a sorted COPY of the lessons, based on sortBy and sortOrder
     sortedLessons() {
       const list = [...this.lessons];
@@ -69,6 +73,16 @@ const app = Vue.createApp({
       if (this.spacesLeft(lesson) > 0) {
         this.cart.push({ ...lesson }); // add one space (a copy of the lesson)
       }
+    },
+
+    removeFromCart(index) {
+      // removing it from the cart automatically gives the space back,
+      // because spacesLeft() counts what is in the cart
+      this.cart.splice(index, 1);
+    },
+
+    togglePage() {
+      this.showCart = !this.showCart;
     },
   },
 });
