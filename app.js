@@ -8,6 +8,7 @@ const app = Vue.createApp({
   data() {
     return {
       lessons: [],        // lessons received from the server
+      cart: [],           // one entry per space added to the cart
       sortBy: "topic",    // topic, location, price or space
       sortOrder: "asc",   // asc or desc
     };
@@ -25,8 +26,14 @@ const app = Vue.createApp({
       const direction = this.sortOrder === "asc" ? 1 : -1;
 
       list.sort((a, b) => {
-        const valueA = a[this.sortBy];
-        const valueB = b[this.sortBy];
+        let valueA, valueB;
+        if (this.sortBy === "space") {
+          valueA = this.spacesLeft(a); // sort by spaces actually left
+          valueB = this.spacesLeft(b);
+        } else {
+          valueA = a[this.sortBy];
+          valueB = b[this.sortBy];
+        }
         if (typeof valueA === "string") {
           return valueA.localeCompare(valueB) * direction; // text: A-Z
         }
@@ -41,6 +48,12 @@ const app = Vue.createApp({
       return API_URL + "/images/" + image;
     },
 
+    // Spaces left = spaces in the database minus the ones already in my cart
+    spacesLeft(lesson) {
+      const inCart = this.cart.filter((item) => item._id === lesson._id).length;
+      return lesson.space - inCart;
+    },
+
     // ---------- FETCH (GET) ----------
     // GET all lessons from the /lessons route (uses fetch + promise)
     getLessons() {
@@ -49,6 +62,13 @@ const app = Vue.createApp({
         .then((data) => {
           this.lessons = data;
         });
+    },
+
+    // ---------- CART ----------
+    addToCart(lesson) {
+      if (this.spacesLeft(lesson) > 0) {
+        this.cart.push({ ...lesson }); // add one space (a copy of the lesson)
+      }
     },
   },
 });

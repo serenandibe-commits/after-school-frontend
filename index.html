@@ -17,6 +17,7 @@
     <!-- ===== HEADER ===== -->
     <header>
       <h1><i class="fa-solid fa-school"></i> After School Lessons</h1>
+      <span class="cart-btn"><i class="fa-solid fa-cart-shopping"></i> Cart <span class="badge">{{ cart.length }}</span></span>
     </header>
 
     <!-- ===== LESSONS PAGE ===== -->
@@ -52,7 +53,12 @@
             <h2><i class="fa-solid" :class="lesson.icon"></i> {{ lesson.topic }}</h2>
             <p><i class="fa-solid fa-location-dot"></i> Location: {{ lesson.location }}</p>
             <p><i class="fa-solid fa-sterling-sign"></i> Price: £{{ lesson.price }}</p>
-            <p><i class="fa-solid fa-users"></i> Spaces: {{ lesson.space }}</p>
+            <p><i class="fa-solid fa-users"></i> Spaces: {{ spacesLeft(lesson) }}</p>
+
+            <!-- Always visible, disabled when no spaces are left -->
+            <button class="add-btn" @click="addToCart(lesson)" :disabled="spacesLeft(lesson) === 0">
+              <i class="fa-solid fa-cart-plus"></i> Add to Cart
+            </button>
           </div>
         </div>
       </section>
