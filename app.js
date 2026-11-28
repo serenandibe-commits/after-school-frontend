@@ -12,6 +12,7 @@ const app = Vue.createApp({
       showCart: false,    // false = lessons page, true = cart page
       sortBy: "topic",    // topic, location, price or space
       sortOrder: "asc",   // asc or desc
+      searchText: "",
       name: "",
       phone: "",
       orderMessage: "",
@@ -73,6 +74,16 @@ const app = Vue.createApp({
     // GET all lessons from the /lessons route (uses fetch + promise)
     getLessons() {
       fetch(API_URL + "/lessons")
+        .then((response) => response.json())
+        .then((data) => {
+          this.lessons = data;
+        });
+    },
+
+    // CHALLENGE: search is done by the back-end, we just send the text
+    searchLessons() {
+      const url = API_URL + "/search?q=" + encodeURIComponent(this.searchText);
+      fetch(url)
         .then((response) => response.json())
         .then((data) => {
           this.lessons = data;

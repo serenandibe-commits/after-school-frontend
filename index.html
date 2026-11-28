@@ -30,6 +30,12 @@
     <!-- ===== LESSONS PAGE ===== -->
     <main v-if="!showCart">
       <section class="controls">
+        <!-- Search: every key press sends the text to the back-end /search route -->
+        <div class="control">
+          <label for="search"><i class="fa-solid fa-magnifying-glass"></i> Search</label>
+          <input id="search" type="text" v-model="searchText" @input="searchLessons"
+                 placeholder="Search subject, location, price or spaces" />
+        </div>
 
         <!-- Sort attribute -->
         <div class="control">
