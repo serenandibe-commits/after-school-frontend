@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>After School Lessons</title>
+  <title>Serena's Skill Studio</title>
 
   <!-- Font Awesome (CSS icon library, allowed by the brief) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -16,7 +16,11 @@
   <div id="app">
     <!-- ===== HEADER ===== -->
     <header>
-      <h1><i class="fa-solid fa-school"></i> After School Lessons</h1>
+      <!-- Logo and name -->
+      <div class="brand">
+        <span class="logo">SSS</span>
+        <h1>Serena's Skill Studio</h1>
+      </div>
 
       <!-- Cart button: enabled only when there is something in the cart.
            On the cart page it stays enabled so you can always go back. -->
@@ -29,6 +33,13 @@
 
     <!-- ===== LESSONS PAGE ===== -->
     <main v-if="!showCart">
+      <!-- Intro banner -->
+      <section class="hero">
+        <h2>Discover your passion beyond the classroom.</h2>
+        <p>After school classes that help young people explore careers, find their talents and build practical skills.</p>
+        <a href="#lessons" class="hero-btn">Explore our classes</a>
+      </section>
+
       <section class="controls">
         <!-- Search: every key press sends the text to the back-end /search route -->
         <div class="control">
@@ -74,7 +85,7 @@
       <p v-if="!loading && sortedLessons.length === 0" class="info">No lessons found.</p>
 
       <!-- Lesson list made with v-for -->
-      <section class="lessons">
+      <section class="lessons" id="lessons">
         <div class="lesson" v-for="lesson in sortedLessons" :key="lesson._id">
           <img :src="imageUrl(lesson.image)" :alt="lesson.topic" />
           <div class="lesson-body">

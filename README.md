@@ -1,4 +1,4 @@
-# After School Lessons - Front-End (Vue.js)
+# Serena's Skill Studio - Front-End (Vue.js)
 
 CST3144 Full Stack Development coursework - M00872915
 

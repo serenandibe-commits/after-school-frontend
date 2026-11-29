@@ -1,4 +1,4 @@
-// CST3144 After School Lessons - Front-End (Vue.js 3)
+// CST3144 Serena's Skill Studio - Front-End (Vue.js 3)
 // Student: M00872915
 
 // Address of my Express server on render.com
