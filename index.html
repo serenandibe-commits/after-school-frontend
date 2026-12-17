@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serena's Skill Studio</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="brand">
+        <span class="logo">SSS</span>
+        <h1>Serena's Skill Studio</h1>
+      </div>
+
+      <button class="cart-btn" :disabled="cart.length === 0 && !showCart" @click="togglePage">
+        <i class="fa-solid" :class="showCart ? 'fa-arrow-left' : 'fa-cart-shopping'"></i>
+        {{ showCart ? 'Back to lessons' : 'Cart' }}
+        <span class="badge">{{ cart.length }}</span>
+      </button>
+    </header>
+
+    <main v-if="!showCart">
+      <section class="hero">
+        <h2>Discover your passion beyond the classroom.</h2>
+        <p>After school classes that help young people explore careers, find their talents and build practical skills.</p>
+        <a href="#lessons" class="hero-btn">Explore our classes</a>
+      </section>
+
+      <section class="controls">
+        <div class="control">
+          <label for="search"><i class="fa-solid fa-magnifying-glass"></i> Search</label>
+          <input id="search" type="text" v-model="searchText" @input="searchLessons"
+                 placeholder="Search subject, location, price or spaces" />
+        </div>
+
+        <div class="control">
+          <label for="teacher"><i class="fa-solid fa-chalkboard-user"></i> Teacher</label>
+          <select id="teacher" v-model="selectedTeacher" @change="filterByTeacher">
+            <option value="">All teachers</option>
+            <option v-for="t in teachers" :key="t._id" :value="t._id">
+              {{ t.firstName }} {{ t.lastName }}
+            </option>
+          </select>
+        </div>
+
+        <div class="control">
+          <label>Sort by</label>
+          <div class="radio-row">
+            <label><input type="radio" value="topic" v-model="sortBy" /> Subject</label>
+            <label><input type="radio" value="location" v-model="sortBy" /> Location</label>
+            <label><input type="radio" value="price" v-model="sortBy" /> Price</label>
+            <label><input type="radio" value="space" v-model="sortBy" /> Spaces</label>
+          </div>
+        </div>
+
+        <div class="control">
+          <label>Order</label>
+          <div class="radio-row">
+            <label><input type="radio" value="asc" v-model="sortOrder" /> Ascending</label>
+            <label><input type="radio" value="desc" v-model="sortOrder" /> Descending</label>
+          </div>
+        </div>
+      </section>
+
+      <p v-if="loading" class="info">Loading lessons...</p>
+      <p v-if="!loading && sortedLessons.length === 0" class="info">No lessons found.</p>
+
+      <section class="lessons" id="lessons">
+        <div class="lesson" v-for="lesson in sortedLessons" :key="lesson._id">
+          <img :src="imageUrl(lesson.image)" :alt="lesson.topic" />
+          <div class="lesson-body">
+            <h2><i class="fa-solid" :class="lesson.icon"></i> {{ lesson.topic }}</h2>
+            <p><i class="fa-solid fa-location-dot"></i> Location: {{ lesson.location }}</p>
+            <p><i class="fa-solid fa-sterling-sign"></i> Price: £{{ lesson.price }}</p>
+            <p><i class="fa-solid fa-users"></i> Spaces: {{ spacesLeft(lesson) }}</p>
+
+            <button class="add-btn" @click="addToCart(lesson)" :disabled="spacesLeft(lesson) === 0">
+              <i class="fa-solid fa-cart-plus"></i> Add to Cart
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <main v-else>
+      <h2>Shopping Cart</h2>
+
+      <p v-if="cart.length === 0 && !orderMessage" class="info">Your cart is empty.</p>
+
+      <ul class="cart-list">
+        <li v-for="(item, index) in cart" :key="index">
+          <span>
+            <i class="fa-solid" :class="item.icon"></i>
+            {{ item.topic }} - {{ item.location }} - £{{ item.price }}
+          </span>
+          <button class="remove-btn" @click="removeFromCart(index)">
+            <i class="fa-solid fa-trash"></i> Remove
+          </button>
+        </li>
+      </ul>
+      <p v-if="cart.length > 0"><strong>Total: £{{ cartTotal }}</strong></p>
+
+      <section class="checkout" v-if="cart.length > 0">
+        <h3>Checkout</h3>
+        <div class="control">
+          <label for="name">Name (letters only)</label>
+          <input id="name" type="text" v-model="name" />
+          <small v-if="name && !nameValid" class="error">Name must contain letters only</small>
+        </div>
+        <div class="control">
+          <label for="phone">Phone (numbers only)</label>
+          <input id="phone" type="text" v-model="phone" />
+          <small v-if="phone && !phoneValid" class="error">Phone must contain numbers only</small>
+        </div>
+
+        <button class="checkout-btn" :disabled="!(nameValid && phoneValid)" @click="checkout">
+          <i class="fa-solid fa-check"></i> Checkout
+        </button>
+      </section>
+
+      <p v-if="orderMessage" class="success">{{ orderMessage }}</p>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
